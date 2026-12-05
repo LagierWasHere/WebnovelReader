@@ -1,16 +1,13 @@
-FROM python:3.10-slim-bookworm AS runner
+FROM python:3.12-slim-trixie AS runner
 
 RUN apt-get update -yq \
     && apt-get install -yq \
     wget tar xz-utils make cmake g++ libffi-dev libegl1 libopengl0 libxcb-cursor0 \
-    libnss3 libgl1-mesa-glx libxcomposite1 libxrandr2 libxi6 fontconfig \
+    libnss3 libgl1 libxcomposite1 libxrandr2 libxi6 fontconfig calibre \
     libxkbcommon-x11-0 libxtst6 libxkbfile1 libxcomposite-dev libxdamage-dev \
     && apt-get clean autoclean \
     && apt-get autoremove -yq \
     && rm -rf /var/lib/apt/lists/*
-
-RUN wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sh /dev/stdin \
-    && ln -s /opt/calibre/ebook-convert /usr/local/bin/ebook-convert
 
 RUN useradd -ms /bin/bash lncrawl
 
