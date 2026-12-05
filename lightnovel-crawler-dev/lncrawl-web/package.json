@@ -1,0 +1,44 @@
+{
+  "name": "lightnovel-crawler-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b && vite build"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.0.0",
+    "@fontsource/arbutus-slab": "^5.2.6",
+    "@fontsource/roboto-slab": "^5.2.6",
+    "@reduxjs/toolkit": "^2.8.2",
+    "antd": "^5.25.3",
+    "axios": "^1.9.0",
+    "idb-keyval": "^6.2.2",
+    "lodash": "^4.17.21",
+    "moment": "^2.30.1",
+    "qs": "^6.14.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-intersection-observer": "^9.16.0",
+    "react-redux": "^9.2.0",
+    "react-router-dom": "^6.30.1",
+    "redux-persist": "^6.0.0",
+    "spark-md5": "^3.0.2",
+    "tidy-url": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/lodash": "^4.17.17",
+    "@types/qs": "^6.9.18",
+    "@types/react": "^18.3.23",
+    "@types/react-dom": "^18.3.7",
+    "@types/spark-md5": "^3.0.5",
+    "@vitejs/plugin-react-swc": "^3.10.2",
+    "sass": "^1.89.2",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "vite-tsconfig-paths": "^5.1.4"
+  }
+}

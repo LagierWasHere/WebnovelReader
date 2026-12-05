@@ -2,7 +2,8 @@ import os
 from typing import Any, Dict, List, Optional
 
 from pydantic import computed_field, BaseModel
-from sqlmodel import JSON, Column, Field, Index, func
+from sqlalchemy import text
+from sqlmodel import JSON, Column, Field, Index
 
 from ._base import BaseTable
 from .enums import OutputFormat
@@ -24,7 +25,7 @@ class Novel(BaseTable, table=True):
     extra: Dict[str, Any] = Field(default={}, sa_column=Column(JSON), description="Extra field")
 
     __table_args__ = (
-        Index("idx_novel_title_lower", func.lower(title)),
+        Index("idx_novel_title_lower", text("lower(title)")),
     )
 
 

@@ -32,6 +32,10 @@ app.add_middleware(
 )
 
 
+@app.get("/health", include_in_schema=False)
+async def health():
+    return {"status": "ok"}
+
 try:
     from .api import router as api
     app.include_router(api, prefix='/api')
