@@ -20,7 +20,7 @@ class ServerBot:
                 workers=1,
                 reload=True,
                 log_level=logger.level,
-                port=args.server_port or 8080,
+                port=args.server_port or int(os.getenv("PORT", "8080")),
                 host=args.server_host or '0.0.0.0',
             )
         else:
@@ -28,6 +28,6 @@ class ServerBot:
             uvicorn.run(
                 app,
                 log_level=logger.level,
-                port=args.server_port or 8080,
+                port=args.server_port or int(os.getenv("PORT", "8080")),
                 host=args.server_host or '0.0.0.0',
             )

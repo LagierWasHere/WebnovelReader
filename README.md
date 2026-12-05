@@ -67,3 +67,7 @@ Copyright © 2023, [nani](https://github.com/nanihadesuka), Released under [GPL-
   - Google MLKit for translation
   - Android TTS
   - Android media (TTS playback notification controls)
+
+## Self-hosted web companion
+
+This repository also includes the Lightnovel Crawler web app and API in [`lightnovel-crawler-dev`](lightnovel-crawler-dev/README.md), with instructions for deploying it to Railway.

@@ -1,0 +1,11 @@
+.env
+.git
+**/__pycache__
+**/*.py[cod]
+**/node_modules
+**/.venv
+**/venv
+Lightnovels
+lncrawl/bots/server/web
+output_path
+*.log

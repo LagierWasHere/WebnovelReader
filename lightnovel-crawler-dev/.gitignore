@@ -33,3 +33,6 @@ save_pid.txt
 Test Novel
 windows/
 yarn.lock
+
+!lncrawl-web/package.json
+!lncrawl-web/package-lock.json
