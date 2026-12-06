@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 from ..context import ServerContext
 from ..models.novel import Artifact, Novel, NovelChapterContent, NovelVolume
 from ..models.pagination import Paginated
+from ..models.user import User
 from ..security import ensure_user
 
 # The root router
@@ -35,6 +36,15 @@ def get_novel(
     ctx: ServerContext = Depends(),
 ) -> Novel:
     return ctx.novels.get(novel_id)
+
+
+@router.delete("/{novel_id}", summary='Deletes a novel')
+def delete_novel(
+    novel_id: str = Path(),
+    ctx: ServerContext = Depends(),
+    user: User = Security(ensure_user),
+) -> bool:
+    return ctx.novels.delete(novel_id, user)
 
 
 @router.get("/{novel_id}/artifacts", summary='Returns cached artifacts',

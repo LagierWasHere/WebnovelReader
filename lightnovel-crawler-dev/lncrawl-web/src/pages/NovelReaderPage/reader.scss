@@ -1,18 +1,52 @@
+.reader-surface {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: clamp(12px, 3vw, 28px);
+  border-radius: 12px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  .ant-typography,
+  .ant-btn {
+    color: inherit;
+  }
+
+  &[data-reader-theme='light'] {
+    color: #242424;
+    background: #fff;
+  }
+
+  &[data-reader-theme='sepia'] {
+    color: #433422;
+    background: #f4ecd8;
+  }
+
+  &[data-reader-theme='dark'] {
+    color: #ddd;
+    background: #242424;
+  }
+
+  &[data-reader-theme='black'] {
+    color: #ddd;
+    background: #000;
+  }
+}
+
 .novel-content-reader {
-  font-family: 'Arbutus+Slab', serif;
-  font-weight: 300;
-  font-size: 17px;
+  font-family: 'Arbutus Slab', serif;
   font-weight: normal;
+  line-height: 1.7;
 
   h1 {
     margin: 0 0 25px;
-    font-size: 32px;
-    line-height: 36px;
+    font-size: 1.8em;
+    line-height: 1.25;
   }
 
   p {
     margin: 0 0 14px;
-    line-height: 23px;
+    line-height: inherit;
   }
 
   p + br,

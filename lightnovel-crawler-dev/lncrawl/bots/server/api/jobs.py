@@ -8,7 +8,7 @@ from ..models.enums import JobPriority, JobStatus, RunState
 from ..models.job import Job, JobDetail
 from ..models.novel import Artifact, Novel
 from ..models.pagination import Paginated
-from ..models.user import User
+from ..models.user import User, UserRole
 from ..security import ensure_user
 
 # The root router
@@ -27,6 +27,7 @@ def list_jobs(
     status: Optional[JobStatus] = Query(default=None),
     run_state: Optional[RunState] = Query(default=None),
     priority: Optional[JobPriority] = Query(default=None),
+    user: User = Security(ensure_user),
 ) -> Paginated[Job]:
     return ctx.jobs.list(
         limit=limit,
@@ -36,7 +37,7 @@ def list_jobs(
         status=status,
         run_state=run_state,
         priority=priority,
-        user_id=user_id,
+        user_id=user_id if user.role == UserRole.ADMIN else user.id,
         novel_id=novel_id,
     )
 

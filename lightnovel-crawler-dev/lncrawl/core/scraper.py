@@ -78,7 +78,10 @@ class Scraper(TaskManager, SoupMaker):
                 # debug=True,  # Enable for monitoring (disable in production)
 
                 # KEY SETTINGS to prevent 403 errors
-                min_request_interval=2.0,      # CRITICAL: Prevents TLS blocking
+                min_request_interval=max(
+                    1.0,
+                    float(os.getenv("LNCRAWL_MIN_REQUEST_INTERVAL", "1.0")),
+                ),
                 max_concurrent_requests=1,     # CRITICAL: Prevents concurrent conflicts
                 rotate_tls_ciphers=True,       # CRITICAL: Avoids cipher detection
 

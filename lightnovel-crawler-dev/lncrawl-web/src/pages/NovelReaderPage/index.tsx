@@ -5,15 +5,49 @@ import './reader.scss';
 import { type ChapterBody } from '@/types';
 import { stringifyError } from '@/utils/errors';
 import { LeftOutlined, MenuOutlined, RightOutlined } from '@ant-design/icons';
-import { Button, Divider, Flex, Result, Spin } from 'antd';
+import {
+  Button,
+  Divider,
+  Flex,
+  Result,
+  Select,
+  Slider,
+  Spin,
+  Typography,
+} from 'antd';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { setChapterReadStatus } from './readStatus';
 
+type ReaderTheme = 'light' | 'sepia' | 'dark' | 'black';
+
+const readerThemeOptions = [
+  { value: 'light', label: 'Light' },
+  { value: 'sepia', label: 'Sepia' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'black', label: 'Black' },
+];
+
+const getSavedReaderTheme = (): ReaderTheme => {
+  const saved = localStorage.getItem('lncrawl.readerTheme');
+  return readerThemeOptions.some((option) => option.value === saved)
+    ? (saved as ReaderTheme)
+    : 'light';
+};
+
+const getSavedFontSize = () => {
+  const saved = Number(localStorage.getItem('lncrawl.readerFontSize'));
+  return Number.isFinite(saved) && saved >= 16 && saved <= 32 ? saved : 18;
+};
+
 export const NovelReaderPage: React.FC<any> = () => {
   const { id, hash } = useParams<{ id: string; hash: string }>();
 
+  const [readerTheme, setReaderTheme] = useState<ReaderTheme>(
+    getSavedReaderTheme
+  );
+  const [fontSize, setFontSize] = useState(getSavedFontSize);
   const [refreshId, setRefreshId] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
@@ -40,6 +74,14 @@ export const NovelReaderPage: React.FC<any> = () => {
     }
   }, [id, hash, refreshId]);
 
+  useEffect(() => {
+    localStorage.setItem('lncrawl.readerTheme', readerTheme);
+  }, [readerTheme]);
+
+  useEffect(() => {
+    localStorage.setItem('lncrawl.readerFontSize', String(fontSize));
+  }, [fontSize]);
+
   if (loading) {
     return (
       <Flex align="center" justify="center" style={{ height: '100%' }}>
@@ -64,18 +106,40 @@ export const NovelReaderPage: React.FC<any> = () => {
   }
 
   return (
-    <>
+    <div className="reader-surface" data-reader-theme={readerTheme}>
       <Flex vertical>
+        <Flex wrap align="center" justify="flex-end" gap={12}>
+          <Typography.Text>Reading theme</Typography.Text>
+          <Select<ReaderTheme>
+            aria-label="Reading theme"
+            value={readerTheme}
+            options={readerThemeOptions}
+            onChange={setReaderTheme}
+            style={{ width: 110 }}
+          />
+          <Typography.Text>Text size</Typography.Text>
+          <Slider
+            aria-label="Text size"
+            min={16}
+            max={32}
+            value={fontSize}
+            onChange={(value) => {
+              if (typeof value === 'number') setFontSize(value);
+            }}
+            style={{ width: 130, margin: '10px 0' }}
+          />
+        </Flex>
         <NavigationButtons novelId={id} chapter={chapter} />
         <Divider />
         <div
           className="novel-content-reader"
+          style={{ fontSize }}
           dangerouslySetInnerHTML={{ __html: chapter.body }}
         />
         <Divider />
         <NavigationButtons novelId={id} chapter={chapter} />
       </Flex>
-    </>
+    </div>
   );
 };
 
