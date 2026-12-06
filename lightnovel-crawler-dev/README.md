@@ -88,7 +88,7 @@ This repository includes a React web app served by the Python API. To deploy it 
    - `SERVER_ADMIN_EMAIL`: the initial administrator's email.
    - `SERVER_ADMIN_PASSWORD`: the initial administrator's password.
    - `SERVER_BASE_URL`: the public HTTPS URL Railway assigns to the service.
-4. Generate a public domain for the service and deploy. Railway's `PORT` is detected automatically and `/health` is used for health checks.
+4. Generate a public domain for the service and deploy. The image exposes port `8080` for domain detection, uses Railway's `PORT` when provided, and `/health` is used for health checks.
 
 The container includes the browser UI, API server, and Calibre ebook converter. It uses the bundled source catalog so startup does not depend on fetching an upstream index; redeploy to pick up source updates. Email-based sign-up and password recovery require SMTP settings (`SMTP_SERVER`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_SENDER`); without SMTP, use the configured administrator account.
 

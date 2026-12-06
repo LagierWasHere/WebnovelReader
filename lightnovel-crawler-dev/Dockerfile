@@ -2,7 +2,7 @@ FROM python:3.12-slim-trixie AS runner
 
 RUN apt-get update -yq \
     && apt-get install -yq \
-    wget tar xz-utils make cmake g++ libffi-dev libegl1 libopengl0 libxcb-cursor0 \
+    wget tar xz-utils make cmake g++ gosu libffi-dev libegl1 libopengl0 libxcb-cursor0 \
     libnss3 libgl1 libxcomposite1 libxrandr2 libxi6 fontconfig calibre \
     libxkbcommon-x11-0 libxtst6 libxkbfile1 libxcomposite-dev libxdamage-dev \
     && apt-get clean autoclean \
@@ -32,10 +32,13 @@ COPY --from=web-builder --chown=lncrawl:lncrawl /app/lncrawl/bots/server/web lnc
 
 ENV OUTPUT_PATH=/data/output \
     DATABASE_URL=sqlite:////data/lncrawl.db \
+    PORT=8080 \
     LNCRAWL_MODE=dev \
     PYTHONUNBUFFERED=1
 RUN mkdir -p /data/output && chown -R lncrawl:lncrawl /data
+COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod 755 /usr/local/bin/docker-entrypoint.sh
 
-USER lncrawl
-ENTRYPOINT ["python", "-m", "lncrawl"]
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["--bot", "server", "--suppress"]
