@@ -33,7 +33,9 @@ class WebnovelCrawler(BasicBrowserTemplate):
     def get_csrf(self):
         logger.info("Getting CSRF Token")
         self.get_response(f"{self.home_url}stories/novel")
-        self.csrf = self.cookies["_csrfToken"]
+        self.csrf = self.cookies.get("_csrfToken")
+        if not self.csrf:
+            raise FallbackToBrowser("Webnovel did not provide a CSRF token")
         logger.debug("CSRF Token = %s", self.csrf)
 
     def search_novel_in_soup(self, query: str):
@@ -148,6 +150,8 @@ class WebnovelCrawler(BasicBrowserTemplate):
 
     def download_chapter_body_in_soup(self, chapter: Chapter) -> str:
         logger.info("Chapter Id: %s", chapter.cid)
+        if not getattr(self, "csrf", None):
+            self.get_csrf()
 
         response = self.get_response(
             f"{self.home_url}go/pcm/chapter/getContent?encryptType=3&_fsae=0"
