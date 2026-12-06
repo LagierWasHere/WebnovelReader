@@ -52,7 +52,14 @@ class ServerConfig:
 
     @cached_property
     def database_url(self) -> str:
-        return env('DATABASE_URL', 'sqlite:///sqlite.db')
+        url = env('DATABASE_URL', 'sqlite:///sqlite.db')
+        if url.startswith('postgresql://'):
+            return url.replace(
+                'postgresql://',
+                'postgresql+psycopg://',
+                1,
+            )
+        return url
 
     @cached_property
     def base_url(self) -> str:
