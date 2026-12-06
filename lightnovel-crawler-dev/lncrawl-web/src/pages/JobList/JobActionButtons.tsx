@@ -1,8 +1,12 @@
 import { Auth } from '@/store/_auth';
 import { JobStatus, type Job } from '@/types';
 import { stringifyError } from '@/utils/errors';
-import { CloseOutlined, ReloadOutlined } from '@ant-design/icons';
-import { Button, message } from 'antd';
+import {
+  CloseOutlined,
+  DeleteOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
+import { Button, message, Popconfirm } from 'antd';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -48,6 +52,20 @@ export const JobActionButtons: React.FC<{
     }
   };
 
+  const deleteJob = async () => {
+    try {
+      await axios.delete(`/api/job/${job.id}`);
+      messageApi.success('Task deleted');
+      if (onChange) onChange();
+      else navigate('/');
+    } catch (err) {
+      messageApi.open({
+        type: 'error',
+        content: stringifyError(err, 'Failed to delete task'),
+      });
+    }
+  };
+
   return (
     <>
       {contextHolder}
@@ -56,6 +74,20 @@ export const JobActionButtons: React.FC<{
           <ReloadOutlined /> Replay
         </Button>
       )}
+      {job.status === JobStatus.COMPLETED &&
+        (isAdmin || job.user_id === currentUser?.id) && (
+          <Popconfirm
+            title="Delete this task?"
+            description="This removes the task and its history."
+            okText="Delete"
+            okType="danger"
+            onConfirm={deleteJob}
+          >
+            <Button danger>
+              <DeleteOutlined /> Delete
+            </Button>
+          </Popconfirm>
+        )}
       {(isAdmin || job.user_id === currentUser?.id) &&
         job.status !== JobStatus.COMPLETED && (
           <Button danger onClick={cancelJob}>

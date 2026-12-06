@@ -6,6 +6,7 @@ from lncrawl.core.crawler import Crawler
 
 logger = logging.getLogger(__name__)
 search_url = "https://www.royalroad.com/fictions/search?keyword=%s"
+CHAPTER_REQUEST_TIMEOUT = (7, 30)
 
 
 class RoyalRoadCrawler(Crawler):
@@ -65,7 +66,7 @@ class RoyalRoadCrawler(Crawler):
             )
 
     def download_chapter_body(self, chapter):
-        soup = self.get_soup(chapter["url"])
+        soup = self.get_soup(chapter["url"], timeout=CHAPTER_REQUEST_TIMEOUT)
 
         possible_title = soup.select_one("h2")
         if possible_title and "Chapter" in possible_title.text:

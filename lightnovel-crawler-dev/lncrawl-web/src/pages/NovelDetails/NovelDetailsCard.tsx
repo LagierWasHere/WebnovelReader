@@ -1,8 +1,10 @@
 import { API_BASE_URL } from '@/config';
+import { Auth } from '@/store/_auth';
 import { type Novel } from '@/types';
 import { formatDate } from '@/utils/time';
-import { ExportOutlined } from '@ant-design/icons';
+import { DeleteOutlined, ExportOutlined } from '@ant-design/icons';
 import {
+  Button,
   Card,
   Descriptions,
   Divider,
@@ -10,20 +12,42 @@ import {
   Flex,
   Grid,
   Image,
+  message,
+  Popconfirm,
   Tag,
   Tooltip,
   Typography,
 } from 'antd';
+import axios from 'axios';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { stringifyError } from '@/utils/errors';
 import { NovelDomainName } from './NovelDomainName';
 
 export const NovelDetailsCard: React.FC<{ novel?: Novel }> = ({ novel }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { lg } = Grid.useBreakpoint();
+  const isAdmin = useSelector(Auth.select.isAdmin);
+  const [messageApi, contextHolder] = message.useMessage();
 
   const [hasMore, setHasMore] = useState<boolean>(false);
   const [showMore, setShowMore] = useState<boolean>(false);
+
+  const deleteNovel = async () => {
+    if (!novel) return;
+    try {
+      await axios.delete(`/api/novel/${novel.id}`);
+      messageApi.success('Novel removed from the library');
+      navigate('/novels');
+    } catch (err) {
+      messageApi.open({
+        type: 'error',
+        content: stringifyError(err, 'Failed to delete novel'),
+      });
+    }
+  };
 
   if (!novel?.title) {
     return (
@@ -58,7 +82,7 @@ export const NovelDetailsCard: React.FC<{ novel?: Novel }> = ({ novel }) => {
         </Flex>
       }
       extra={[
-        <Tooltip title={'Original source'}>
+        <Tooltip key="source" title={'Original source'}>
           <Typography.Link
             href={novel.url}
             target="_blank"
@@ -68,6 +92,22 @@ export const NovelDetailsCard: React.FC<{ novel?: Novel }> = ({ novel }) => {
             <ExportOutlined />
           </Typography.Link>
         </Tooltip>,
+        ...(isAdmin
+          ? [
+              <Popconfirm
+                key="delete"
+                title="Delete this novel?"
+                description="This removes the novel from the library and cannot be undone."
+                okText="Delete"
+                okType="danger"
+                onConfirm={deleteNovel}
+              >
+                <Button aria-label="Delete novel" danger>
+                  <DeleteOutlined />
+                </Button>
+              </Popconfirm>,
+            ]
+          : []),
       ]}
     >
       <Flex gap="20px" vertical={!lg}>
@@ -157,6 +197,7 @@ export const NovelDetailsCard: React.FC<{ novel?: Novel }> = ({ novel }) => {
           ))}
         </Flex>
       )}
+      {contextHolder}
     </Card>
   );
 };

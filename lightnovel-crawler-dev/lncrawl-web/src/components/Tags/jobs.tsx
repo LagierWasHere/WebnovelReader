@@ -91,7 +91,7 @@ export const RunStateTag: React.FC<{ value: RunState }> = ({ value }) => {
     case RunState.FETCHING_NOVEL:
       return <span>Fetching novel details</span>;
     case RunState.FETCHING_CONTENT:
-      return <span>Fetching novel contents</span>;
+      return <span>Fetching chapters, then images</span>;
     case RunState.CREATING_ARTIFACTS:
       return <span>Binding books and uploading artifacts</span>;
     case RunState.SUCCESS:

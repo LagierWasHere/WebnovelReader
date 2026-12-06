@@ -82,17 +82,19 @@ If you used a folder other than Applications during installation, replace `/Appl
 This repository includes a React web app served by the Python API. To deploy it as a single Railway service:
 
 1. Create a Railway project from this GitHub repository and set the service's **Root Directory** to `/lightnovel-crawler-dev`.
-2. Add a Railway volume mounted at `/data`. The SQLite database and downloaded novels are stored there.
+2. Add a Railway volume mounted at `/data`. Downloaded chapter data, covers, and generated files are stored there. The default SQLite database is also stored there unless you configure an external database.
 3. Set these service variables:
    - `SERVER_SECRET`: a long, random secret (generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`).
    - `SERVER_ADMIN_EMAIL`: the initial administrator's email.
    - `SERVER_ADMIN_PASSWORD`: the initial administrator's password.
    - `SERVER_BASE_URL`: the public HTTPS URL Railway assigns to the service.
-4. Generate a public domain for the service and deploy. Railway's `PORT` is detected automatically and `/health` is used for health checks.
+   - `DATABASE_URL` (optional): set this to your external PostgreSQL connection URL to keep the database outside the Railway volume. Standard `postgresql://` URLs are configured to use the installed psycopg driver.
+   - `LNCRAWL_MIN_REQUEST_INTERVAL` (optional): minimum delay between source requests in seconds; defaults to `1.0` and is clamped to at least one second.
+4. Generate a public domain for the service and deploy. The image exposes port `8080` for domain detection, uses Railway's `PORT` when provided, and `/health` is used for health checks.
 
 The container includes the browser UI, API server, and Calibre ebook converter. It uses the bundled source catalog so startup does not depend on fetching an upstream index; redeploy to pick up source updates. Email-based sign-up and password recovery require SMTP settings (`SMTP_SERVER`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_SENDER`); without SMTP, use the configured administrator account.
 
-The default database is SQLite on the `/data` volume. To use Railway Postgres instead, set `DATABASE_URL` to a SQLAlchemy URL using the `postgresql+psycopg://` driver.
+The default database is SQLite on the `/data` volume. An external PostgreSQL database stores application records, but downloaded chapter JSON, covers, and generated artifacts remain under `/data/output`; keep the Railway volume mounted for those files.
 
 <!-- Also, you have to install **node.js** to access cloudflare enabled sites (e.g. https://novelplanet.com/). Download and install node.js from here: https://nodejs.org/en/download/ -->
 

@@ -50,7 +50,10 @@ export const JobListItemCard: React.FC<{
             justify="end"
             align="center"
             gap={5}
-            onClick={(e) => e.preventDefault()}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
           >
             <JobActionButtons job={job} onChange={onChange} />
           </Flex>
